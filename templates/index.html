@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Assistant — Prompt Console</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">AI</span>
+    <div class="brand-text">
+      <span class="brand-title">Prompt Console</span>
+      <span class="brand-sub">AI Assistant — Prompt Engineering Project</span>
+    </div>
+  </div>
+  <div class="mode-badge {{ 'mode-api' if api_connected else 'mode-demo' }}" id="mode-badge">
+    <span class="dot"></span>
+    {{ 'API mode — live model' if api_connected else 'Demo mode — no API key set' }}
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- LEFT: Controls -->
+  <section class="panel controls" aria-label="Controls">
+    <div class="control-block">
+      <p class="control-label">01 — Choose a function</p>
+      <div class="function-tabs" role="tablist">
+        {% for key, func in functions.items() %}
+        <button class="function-tab {{ 'active' if loop.first }}" data-function="{{ key }}" role="tab">
+          {{ func.label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="control-block">
+      <p class="control-label">02 — Choose a prompt style</p>
+      <div class="variant-list" id="variant-list"></div>
+    </div>
+
+    <div class="control-block grow">
+      <p class="control-label" id="input-label">03 — Your input</p>
+      <textarea id="user-input" class="input-field" rows="6" placeholder=""></textarea>
+    </div>
+
+    <button id="generate-btn" class="generate-btn">
+      Generate response
+    </button>
+    <p class="hint" id="error-hint"></p>
+  </section>
+
+  <!-- RIGHT: Output -->
+  <section class="panel output" aria-label="Output">
+
+    <div class="output-block">
+      <div class="output-header">
+        <span class="output-tag tag-prompt">PROMPT SENT</span>
+        <span class="output-caption">exactly what the model receives</span>
+      </div>
+      <pre class="prompt-box" id="prompt-box">Select a function and style, then enter something on the left — the exact prompt template will appear here before you even hit generate.</pre>
+    </div>
+
+    <div class="output-block grow">
+      <div class="output-header">
+        <span class="output-tag tag-response">RESPONSE</span>
+        <span class="output-caption" id="response-mode-caption"></span>
+      </div>
+      <div class="response-box" id="response-box">
+        <p class="placeholder">Your assistant's response will appear here.</p>
+      </div>
+    </div>
+
+    <div class="feedback-row" id="feedback-row" hidden>
+      <span class="feedback-question">Was this response helpful?</span>
+      <div class="feedback-buttons">
+        <button class="fb-btn fb-yes" data-helpful="yes">Yes</button>
+        <button class="fb-btn fb-no" data-helpful="no">No</button>
+      </div>
+      <span class="feedback-confirm" id="feedback-confirm"></span>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>Every rating is logged to <code>data/feedback_log.csv</code> — used to compare prompt styles over time.</span>
+</footer>
+
+<script>
+  window.FUNCTIONS = {{ functions | tojson }};
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
